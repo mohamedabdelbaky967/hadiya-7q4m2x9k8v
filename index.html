@@ -98,7 +98,7 @@
     border-radius:7px;
     z-index:2;
     transform:translateY(2%);
-    transition:transform 1.5s cubic-bezier(.3,.04,.2,1) .45s;
+    transition:transform 1.75s cubic-bezier(.34,.02,.2,1) .4s;
     box-shadow:0 -3px 12px rgba(126,96,64,.13);
     display:flex;
     flex-direction:column;
@@ -108,7 +108,8 @@
     padding:16px 22px;
     overflow:hidden;
   }
-  .env.open .letter-peek{transform:translateY(-56%)}
+  .env.open .letter-peek{transform:translateY(-122%)}
+  .env.open .letter-peek{box-shadow:0 18px 30px rgba(126,96,64,.18)}
   .letter-peek .heart{
     color:var(--accent);
     font-size:19px;
@@ -210,6 +211,33 @@
   }
   .end.in{opacity:.75}
 
+  .mute{
+    position:fixed;
+    top:calc(12px + env(safe-area-inset-top));
+    inset-inline-start:12px;
+    width:40px;height:40px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:rgba(255,253,247,.82);
+    color:var(--ink-soft);
+    font-family:inherit;
+    font-size:17px;
+    line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 10px rgba(126,96,64,.12);
+    z-index:60;
+    cursor:pointer;
+    -webkit-backdrop-filter:blur(4px);
+    backdrop-filter:blur(4px);
+  }
+  .mute[hidden]{display:none}
+  .mute.off{opacity:.62}
+  .mute.off::after{
+    content:'';position:absolute;left:50%;top:50%;
+    width:22px;height:1.6px;border-radius:1px;
+    background:currentColor;transform:translate(-50%,-50%) rotate(-45deg);
+  }
+
   @media (prefers-reduced-motion: reduce){
     .reveal,.photo,.letter-card,.env-flap,.letter-peek,#scene{transition-duration:.001s !important}
     .hint{animation:none;opacity:.8}
@@ -237,6 +265,9 @@
     </button>
   </section>
 
+  <button id="mute" class="mute" type="button" aria-label="كتم الصوت" hidden>&#9834;</button>
+  <audio id="bgm" src="audio/music.mp3" preload="auto"></audio>
+
   <section id="story" hidden>
     <figure class="photo reveal"><img src="images/p1.jpg" alt="صورة ليكم مع بعض"></figure>
     <figure class="photo reveal"><img src="images/p2.jpg" alt="صورة ليكم في المعرض"></figure>
@@ -257,6 +288,8 @@
   var env = document.getElementById('env');
   var scene = document.getElementById('scene');
   var story = document.getElementById('story');
+  var bgm = document.getElementById('bgm');
+  var muteBtn = document.getElementById('mute');
   var opened = false;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -293,7 +326,16 @@
     opened = true;
     env.classList.add('open');
 
-    var wait = reduce ? 120 : 1900;
+    muteBtn.hidden = false;
+    if (bgm){
+      try {
+        bgm.volume = 0.32;
+        var pr = bgm.play();
+        if (pr && pr.catch) pr.catch(function(){});
+      } catch (err) {}
+    }
+
+    var wait = reduce ? 120 : 2750;
     window.setTimeout(function(){
       scene.classList.add('gone');
       story.hidden = false;
@@ -307,6 +349,16 @@
       }
       window.setTimeout(function(){ scene.style.display = 'none'; }, reduce ? 60 : 900);
     }, wait);
+  }
+
+  if (muteBtn){
+    muteBtn.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      if (!bgm) return;
+      bgm.muted = !bgm.muted;
+      muteBtn.classList.toggle('off', bgm.muted);
+      muteBtn.setAttribute('aria-label', bgm.muted ? 'تشغيل الصوت' : 'كتم الصوت');
+    });
   }
 
   btn.addEventListener('click', open);
