@@ -54,7 +54,7 @@
     padding:32px 20px calc(32px + env(safe-area-inset-bottom));
     transition:opacity .8s ease, transform .8s ease;
   }
-  #scene.gone{opacity:0;transform:scale(.98)}
+  #scene.gone{opacity:0;transform:scale(.98);position:absolute;inset:0;pointer-events:none}
 
   .env-btn{
     appearance:none;border:0;background:none;padding:0;
@@ -372,7 +372,7 @@
       document.body.classList.remove('locked');
       window.scrollTo(0, 0);
       if (reduce) showAll(); else startReveal();
-      window.setTimeout(function(){ scene.style.display = 'none'; }, reduce ? 60 : 900);
+      window.setTimeout(function(){ scene.style.display = 'none'; }, reduce ? 60 : 700);
     }, wait);
   }
 
