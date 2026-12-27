@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#F7EDDF">
+<title>مفاجأة</title>
+<style>
+  @font-face{
+    font-family:'Amiri';
+    src:url('fonts/amiri-400-ar.woff2') format('woff2');
+    font-weight:400;font-style:normal;font-display:swap;
+  }
+  @font-face{
+    font-family:'Amiri';
+    src:url('fonts/amiri-700-ar.woff2') format('woff2');
+    font-weight:700;font-style:normal;font-display:swap;
+  }
+
+  :root{
+    --paper:#FFFDF7;
+    --ink:#453A31;
+    --ink-soft:#8A7768;
+    --accent:#BE6350;
+    --line:#E7DAC6;
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Amiri',serif;
+    color:var(--ink);
+    background:#F7EDDF;
+    background-image:
+      radial-gradient(120% 80% at 50% 0%, #FFF8EC 0%, rgba(255,248,236,0) 62%),
+      radial-gradient(90% 60% at 50% 100%, #F0E0CB 0%, rgba(240,224,203,0) 70%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  body.locked{overflow:hidden}
+
+  /* ============ مشهد الظرف ============ */
+  #scene{
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:34px;
+    padding:32px 20px calc(32px + env(safe-area-inset-bottom));
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  #scene.gone{opacity:0;transform:scale(.98)}
+
+  .env-btn{
+    appearance:none;border:0;background:none;padding:0;
+    display:flex;flex-direction:column;align-items:center;gap:30px;
+    cursor:pointer;font-family:inherit;
+  }
+  .env-btn:focus-visible{outline:2px dashed var(--accent);outline-offset:14px;border-radius:14px}
+
+  .env{
+    position:relative;
+    width:min(80vw,330px);
+    aspect-ratio:1.55 / 1;
+    filter:drop-shadow(0 22px 34px rgba(126,96,64,.20));
+    perspective:900px;
+  }
+  .env-back,.env-front{position:absolute;inset:0;border-radius:11px}
+  .env-flap{position:absolute;left:0;right:0;top:0;height:52%;border-radius:11px 11px 0 0}
+  .env-back{
+    background:linear-gradient(165deg,#F0E0C8,#DFC9A9);
+  }
+  .env-front{
+    background:linear-gradient(170deg,#F6E9D4,#E7D3B5);
+    clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);
+    filter:drop-shadow(0 -1px 1px rgba(122,92,60,.16));
+    z-index:3;
+  }
+  .env-flap{
+    background:linear-gradient(180deg,#F9EDDA,#E9D4B4);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top center;
+    transform:rotateX(0deg);
+    z-index:4;
+    filter:drop-shadow(0 1px 1px rgba(122,92,60,.14));
+    transition:transform 1.25s cubic-bezier(.42,.02,.28,1), filter 1.25s ease, background 1.25s ease;
+  }
+  .env.open .env-flap{transform:rotateX(-180deg);z-index:1;background:linear-gradient(180deg,#EFE1C9,#E4D0B1);filter:drop-shadow(0 -1px 1px rgba(122,92,60,.10))}
+  .letter-peek{
+    position:absolute;
+    inset:14% 9% 4%;
+    background:var(--paper);
+    border-radius:7px;
+    z-index:2;
+    transform:translateY(14%);
+    transition:transform 1.5s cubic-bezier(.3,.04,.2,1) .45s;
+    box-shadow:0 -3px 12px rgba(126,96,64,.13);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    padding:16px 22px;
+    overflow:hidden;
+  }
+  .env.open .letter-peek{transform:translateY(-56%)}
+  .letter-peek .heart{
+    color:var(--accent);
+    font-size:19px;
+    line-height:1;
+    opacity:.85;
+  }
+  .letter-peek .rule{
+    height:1px;width:100%;
+    background:var(--line);
+    border-radius:1px;
+  }
+  .letter-peek .rule.short{width:62%}
+
+  .seal{
+    position:absolute;
+    left:50%;top:49%;
+    transform:translate(-50%,-50%);
+    width:46px;height:46px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#CE7A66,#B0513F 70%);
+    color:#FBEFE6;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;line-height:1;
+    box-shadow:0 6px 14px rgba(140,70,55,.35), inset 0 1px 2px rgba(255,255,255,.35);
+    z-index:5;
+    transition:opacity .35s ease, transform .45s ease;
+  }
+  .env.open .seal{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+
+  .hint{
+    margin:0;
+    font-size:1.06rem;
+    color:var(--ink-soft);
+    letter-spacing:.2px;
+    animation:breathe 3.6s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{opacity:.72}
+    50%{opacity:1}
+  }
+
+  /* ============ الحكاية ============ */
+  #story{
+    max-width:520px;
+    margin:0 auto;
+    padding:38px 22px calc(72px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:30px;
+  }
+  #story[hidden]{display:none}
+
+  .reveal{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity 1.25s ease, transform 1.25s cubic-bezier(.22,.7,.2,1);
+    will-change:opacity,transform;
+  }
+  .reveal.in{opacity:1;transform:translateY(0)}
+
+  .photo{
+    margin:0;
+    background:#FFFDF8;
+    padding:11px 11px 13px;
+    border-radius:5px;
+    box-shadow:0 10px 22px rgba(126,96,64,.13), 0 2px 4px rgba(126,96,64,.06);
+    transform:translateY(24px) rotate(var(--r,0deg));
+  }
+  .photo.in{transform:translateY(0) rotate(var(--r,0deg))}
+  .photo:nth-of-type(1){--r:-.5deg}
+  .photo:nth-of-type(2){--r:.4deg}
+  .photo:nth-of-type(3){--r:-.3deg}
+  .photo img{display:block;width:100%;height:auto;border-radius:2px}
+
+  .letter-card{
+    background:var(--paper);
+    border-radius:7px;
+    padding:28px 20px 24px;
+    box-shadow:0 14px 30px rgba(126,96,64,.15), 0 2px 4px rgba(126,96,64,.06);
+    font-size:1.06rem;
+    line-height:2.06;
+    transform:translateY(24px);
+  }
+  .letter-card.in{transform:translateY(0)}
+  .letter-card p{margin:0 0 1em}
+  .letter-card p:last-child{margin-bottom:0}
+  .letter-card .salut{color:var(--accent);font-weight:700}
+  .letter-card .soft{color:var(--ink-soft);margin-top:1.1em}
+  .letter-card .sign{margin-top:1.35em;line-height:1.9}
+  .letter-card .sign span{color:var(--accent);font-weight:700}
+
+  .end{
+    text-align:center;
+    color:var(--accent);
+    font-size:20px;
+    opacity:0;
+    animation:none;
+    padding-top:4px;
+  }
+  .end.in{opacity:.75}
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal,.photo,.letter-card,.env-flap,.letter-peek,#scene{transition-duration:.001s !important}
+    .hint{animation:none;opacity:.8}
+  }
+</style>
+</head>
+<body class="locked">
+
+<main>
+  <section id="scene">
+    <button class="env-btn" id="envBtn" type="button" aria-label="افتح الظرف">
+      <div class="env" id="env">
+        <div class="env-back"></div>
+        <div class="letter-peek" aria-hidden="true">
+          <div class="heart">&#9829;</div>
+          <div class="rule"></div>
+          <div class="rule"></div>
+          <div class="rule short"></div>
+        </div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="seal" aria-hidden="true">&#9829;</div>
+      </div>
+      <p class="hint">دوس على الظرف</p>
+    </button>
+  </section>
+
+  <section id="story" hidden>
+    <figure class="photo reveal"><img src="images/p1.jpg" alt="صورة ليكم مع بعض"></figure>
+    <figure class="photo reveal"><img src="images/p2.jpg" alt="صورة ليكم في المعرض"></figure>
+    <figure class="photo reveal"><img src="images/p3.jpg" alt="صورة جنب المشروع"></figure>
+
+    <article class="letter-card reveal">
+      <p class="salut">أنا آسف… ولو لسه زعلانة مني، أنا آسف تاني.</p>
+      <p>حاولت أفضل زعلان منك وفشلت، أنا أصلًا مش بعرف.</p>
+      <p>تعالي نصالح بعض، وأنا عليّا جاتوه و قرعا و بستاسو.</p>
+      <p class="soft">وحشتيني.</p>
+      <p class="sign"><span>أخوك</span></p>
+    </article>
+
+    <div class="end reveal" aria-hidden="true">&#9829;</div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var btn = document.getElementById('envBtn');
+  var env = document.getElementById('env');
+  var scene = document.getElementById('scene');
+  var story = document.getElementById('story');
+  var opened = false;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var firstPass = true;
+  var batch = 0;
+  var io = null;
+
+  function startReveal(){
+    var items = story.querySelectorAll('.reveal');
+    var i;
+
+    if (!('IntersectionObserver' in window)){
+      for (i = 0; i < items.length; i++) items[i].classList.add('in');
+      return;
+    }
+
+    io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        if (el.classList.contains('in')) return;
+        el.style.transitionDelay = (firstPass ? (batch++ * 0.45) : 0) + 's';
+        el.classList.add('in');
+        io.unobserve(el);
+      });
+      window.setTimeout(function(){ firstPass = false; }, 0);
+    }, {threshold:0.12, rootMargin:'0px 0px -6% 0px'});
+
+    for (i = 0; i < items.length; i++) io.observe(items[i]);
+  }
+
+  function open(){
+    if (opened) return;
+    opened = true;
+    env.classList.add('open');
+
+    var wait = reduce ? 120 : 1900;
+    window.setTimeout(function(){
+      scene.classList.add('gone');
+      story.hidden = false;
+      document.body.classList.remove('locked');
+      window.scrollTo(0, 0);
+      if (reduce){
+        var items = story.querySelectorAll('.reveal');
+        for (var i = 0; i < items.length; i++) items[i].classList.add('in');
+      } else {
+        startReveal();
+      }
+      window.setTimeout(function(){ scene.style.display = 'none'; }, reduce ? 60 : 900);
+    }, wait);
+  }
+
+  btn.addEventListener('click', open);
+  env.addEventListener('click', open);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){ open(); }
+  });
+})();
+</script>
+</body>
+</html>
